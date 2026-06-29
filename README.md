@@ -50,18 +50,20 @@ deploys as **one service**.
 
 The frontend is a single-page app served at `/`. Open **http://localhost:4000** after starting.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│ ALERTRA.io   Home  Features  Pricing  Dashboard   [👤 Tarun ▾]│
-├──────────┬──────────────────────────────────────────────────┤
-│ 📊 Dashboard │  Uptime 99.8%   Avg 142ms   Checks 48k  Alerts 3│
-│ 📡 Endpoints │  ┌─ Response Time 24h ─┐  ┌─ Status ──┐         │
-│ 🔔 Alerts    │  │ ▁▂▃▅▂▇▃▂ chart      │  │  87% ◉    │         │
-│ 🚀 Deploys   │  └─────────────────────┘  └───────────┘         │
-│ 🔧 Maint.    │  Recent Alerts ...                              │
-│ ⚙️ Settings  │                                                 │
-└──────────┴──────────────────────────────────────────────────┘
-```
+### Dashboard
+Live uptime %, average response, total checks, open alerts, a 24h response-time chart,
+status distribution donut, and recent alerts.
+
+![Alertra dashboard](docs/screenshots/02-dashboard.png)
+
+### Landing page
+![Alertra landing page](docs/screenshots/01-landing.png)
+
+### Endpoints, Alerts & Settings
+
+| Endpoints | Alerts (incidents) | Settings |
+|---|---|---|
+| ![Endpoints](docs/screenshots/03-endpoints.png) | ![Alerts](docs/screenshots/04-alerts.png) | ![Settings](docs/screenshots/05-settings.png) |
 
 Pages: **Landing** (hero / features / pricing) · **Dashboard** · **Endpoints**
 (+ detail) · **Alerts** (incidents) · **Deploys** · **Maintenance** · **Settings**
