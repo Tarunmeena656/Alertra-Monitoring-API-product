@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Alertra — Smarter API Monitoring</title>
+<link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="showLanding()">ALERTRA<span>.io</span></div>
+  <div class="nav-links">
+    <a href="#" onclick="goHome(); return false;">Home</a>
+    <a href="#" onclick="goSection('features'); return false;">Features</a>
+    <a href="#" onclick="goSection('pricing'); return false;">Pricing</a>
+    <a href="#" onclick="goDashboard(); return false;">Dashboard</a>
+  </div>
+  <div class="nav-cta" id="navGuest">
+    <button class="btn-ghost" onclick="openAuth('login')">Sign in</button>
+    <button class="btn-primary" onclick="openAuth('signup')">Start free trial →</button>
+  </div>
+  <div class="nav-cta" id="navUser" style="display:none">
+    <button class="btn-ghost" onclick="goDashboard()">Dashboard</button>
+    <div class="profile-chip" onclick="toggleProfileMenu(event)">
+      <div class="avatar" id="navAvatar">?</div>
+      <div class="profile-meta">
+        <div class="profile-name" id="navName">—</div>
+        <div class="profile-plan" id="navPlan">—</div>
+      </div>
+      <span style="color:var(--text-dim);font-size:10px">▾</span>
+    </div>
+  </div>
+</nav>
+
+<!-- PROFILE DROPDOWN -->
+<div class="profile-menu" id="profileMenu">
+  <div class="profile-menu-head">
+    <div class="profile-name" id="menuName">—</div>
+    <div class="profile-email" id="menuEmail">—</div>
+  </div>
+  <div class="profile-menu-item" onclick="goSettings()">⚙️ Settings</div>
+  <div class="profile-menu-item" onclick="logout()">🚪 Sign out</div>
+</div>
+
+<!-- ═══════════════ LANDING PAGE ═══════════════ -->
+<div id="landing" class="view active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow"><span class="dot-pulse"></span>LIVE MONITORING — 2,847 APIs TRACKED</div>
+    <h1>Know before<br/><em>your users do.</em></h1>
+    <p class="hero-sub">Alertra detects API slowdowns and regression patterns before they become outages. Built for dev teams who can't afford Datadog.</p>
+    <div class="hero-actions">
+      <button class="btn-large primary" onclick="openAuth('signup')">Start monitoring free →</button>
+      <button class="btn-large ghost" onclick="openAuth('login')">Sign in</button>
+    </div>
+
+    <!-- Mini dashboard preview -->
+    <div class="hero-preview">
+      <div class="preview-bar">
+        <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+        <span>alertra.io/dashboard — Tarun Meena</span>
+      </div>
+      <div class="preview-content">
+        <div class="preview-stats">
+          <div class="preview-stat">
+            <div class="label">UPTIME</div>
+            <div class="value v-green">99.8%</div>
+            <div class="sub sub-green">↑ healthy</div>
+          </div>
+          <div class="preview-stat">
+            <div class="label">AVG RESPONSE</div>
+            <div class="value v-blue">142ms</div>
+            <div class="sub sub-green">↓ 12ms vs yesterday</div>
+          </div>
+          <div class="preview-stat">
+            <div class="label">ALERTS TODAY</div>
+            <div class="value v-yellow">3</div>
+            <div class="sub sub-red">↑ 2 regressions</div>
+          </div>
+          <div class="preview-stat">
+            <div class="label">ENDPOINTS</div>
+            <div class="value v-cyan">18</div>
+            <div class="sub" style="color:var(--text-dim)">across 4 projects</div>
+          </div>
+        </div>
+        <div class="preview-chart" id="previewChart"></div>
+        <div class="preview-table">
+          <div class="pt-row">
+            <span class="status-pill pill-green">UP</span>
+            <span class="pt-name">GET /api/v1/users</span>
+            <span class="pt-ms" style="color:var(--green)">98ms</span>
+            <span class="pt-uptime">99.9%</span>
+          </div>
+          <div class="pt-row">
+            <span class="status-pill pill-yellow">SLOW</span>
+            <span class="pt-name">POST /api/v1/checkout</span>
+            <span class="pt-ms" style="color:var(--yellow)">847ms</span>
+            <span class="pt-uptime">99.1%</span>
+          </div>
+          <div class="pt-row">
+            <span class="status-pill pill-green">UP</span>
+            <span class="pt-name">GET /api/v1/products</span>
+            <span class="pt-ms" style="color:var(--green)">115ms</span>
+            <span class="pt-uptime">100%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat-item"><div class="num">2.8K+</div><div class="lbl">APIs monitored</div></div>
+    <div class="stat-item"><div class="num">142ms</div><div class="lbl">avg detection time</div></div>
+    <div class="stat-item"><div class="num">99.99%</div><div class="lbl">platform uptime</div></div>
+    <div class="stat-item"><div class="num">$29</div><div class="lbl">starts at / month</div></div>
+  </div>
+
+  <!-- FEATURES -->
+  <div id="features">
+  <div class="section">
+    <div class="section-label">FEATURES</div>
+    <h2>More than just<br/>uptime checks.</h2>
+    <p class="section-sub">Alertra understands how your APIs should behave and tells you when they don't.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon icon-blue">📡</div>
+        <h3>Smart Uptime Monitoring</h3>
+        <p>Check every 30 seconds to 5 minutes. HTTP, HTTPS, GraphQL. We notify you the instant something drops.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-cyan">📉</div>
+        <h3>Regression Detection</h3>
+        <p>We baseline your API performance and alert you when response times trend upward — before your users notice.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-yellow">⚡</div>
+        <h3>Anomaly Alerts</h3>
+        <p>Pattern-based detection flags unusual spikes, error rate jumps, and timeout clusters automatically.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-green">🔔</div>
+        <h3>Multi-channel Alerts</h3>
+        <p>Slack, Email, and PagerDuty. Route critical alerts to the right person on your team, every time.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-purple">🚀</div>
+        <h3>Deploy Markers</h3>
+        <p>Tag your deploys via webhook. Instantly correlate performance regressions with the exact commit that caused them.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-red">📊</div>
+        <h3>90-Day History</h3>
+        <p>Full performance history with trend charts. See how your APIs behave across weeks, not just hours.</p>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- PRICING -->
+  <div id="pricing">
+  <div class="section">
+    <div class="section-label">PRICING</div>
+    <h2>Simple pricing.<br/>No surprises.</h2>
+    <p class="section-sub">All plans include a 14-day free trial. Cancel anytime.</p>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="pricing-name">STARTER</div>
+        <div class="pricing-price">$29<span>/mo</span></div>
+        <div class="pricing-desc">For solo devs and small projects.</div>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> Up to 10 endpoints</li>
+          <li><span class="check">✓</span> 5-min check interval</li>
+          <li><span class="check">✓</span> Email alerts</li>
+          <li><span class="check">✓</span> 7-day data retention</li>
+          <li><span class="no-check">✗</span> Regression detection</li>
+          <li><span class="no-check">✗</span> Slack / PagerDuty</li>
+        </ul>
+        <button class="pricing-btn outline" onclick="openAuth('signup')">Get started</button>
+      </div>
+      <div class="pricing-card featured">
+        <div class="badge">MOST POPULAR</div>
+        <div class="pricing-name">GROWTH</div>
+        <div class="pricing-price">$59<span>/mo</span></div>
+        <div class="pricing-desc">For teams shipping APIs daily.</div>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> Up to 50 endpoints</li>
+          <li><span class="check">✓</span> 1-min check interval</li>
+          <li><span class="check">✓</span> Email + Slack alerts</li>
+          <li><span class="check">✓</span> 30-day data retention</li>
+          <li><span class="check">✓</span> Regression detection</li>
+          <li><span class="check">✓</span> 3 team members</li>
+        </ul>
+        <button class="pricing-btn solid" onclick="openAuth('signup')">Start free trial</button>
+      </div>
+      <div class="pricing-card">
+        <div class="pricing-name">PRO</div>
+        <div class="pricing-price">$99<span>/mo</span></div>
+        <div class="pricing-desc">For teams who need full visibility.</div>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> Unlimited endpoints</li>
+          <li><span class="check">✓</span> 30-sec check interval</li>
+          <li><span class="check">✓</span> Email + Slack + PagerDuty</li>
+          <li><span class="check">✓</span> 90-day data retention</li>
+          <li><span class="check">✓</span> Regression + anomaly detection</li>
+          <li><span class="check">✓</span> Unlimited team members</li>
+        </ul>
+        <button class="pricing-btn outline" onclick="openAuth('signup')">Get started</button>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <footer>
+    <div>© 2026 Alertra — Built by <strong>Tarun Meena</strong></div>
+    <div style="color:var(--text-dim)">Know before your users do.</div>
+    <div style="display:flex;gap:24px">
+      <a href="#" style="color:var(--text-dim);text-decoration:none">Privacy</a>
+      <a href="#" style="color:var(--text-dim);text-decoration:none">Terms</a>
+      <a href="#" style="color:var(--text-dim);text-decoration:none">Docs</a>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════════ DASHBOARD ═══════════════ -->
+<div id="dashboard" class="view">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">OVERVIEW</div>
+      <div class="sidebar-item active" onclick="setTab(this,'overview-panel')"><span class="icon">📊</span> Dashboard</div>
+      <div class="sidebar-item" onclick="setTab(this,'endpoints-panel')"><span class="icon">📡</span> Endpoints</div>
+      <div class="sidebar-item" onclick="setTab(this,'alerts-panel')"><span class="icon">🔔</span> Alerts <span id="sbAlertBadge" style="margin-left:auto;background:rgba(239,68,68,0.2);color:var(--red);font-size:10px;padding:1px 6px;border-radius:8px;display:none">0</span></div>
+      <div class="sidebar-item" onclick="setTab(this,'deploys-panel'); loadDeploys()"><span class="icon">🚀</span> Deploys</div>
+      <div class="sidebar-item" onclick="setTab(this,'maintenance-panel'); loadMaintenance()"><span class="icon">🔧</span> Maintenance</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">SETTINGS</div>
+      <div class="sidebar-item" onclick="setTab(this,'settings-panel')"><span class="icon">⚙️</span> Settings</div>
+      <div class="sidebar-item" onclick="logout()"><span class="icon">🚪</span> Sign out</div>
+    </div>
+    <div style="padding:20px;margin-top:32px;border-top:1px solid var(--border)">
+      <div id="sbPlan" style="font-size:11px;color:var(--text-dim);font-family:var(--mono);margin-bottom:4px">— PLAN</div>
+      <div id="sbName" style="font-size:12px;color:var(--text-mid)">—</div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- OVERVIEW PANEL -->
+    <div id="overview-panel" class="panel">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>Last updated: <span style="font-family:var(--mono);color:var(--cyan)" id="lastUpdated"></span></p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="s-label">OVERALL UPTIME</div>
+          <div class="s-val" style="color:var(--green)" id="statUptime">—</div>
+          <div class="s-change" style="color:var(--text-dim)">last 24h</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-label">AVG RESPONSE</div>
+          <div class="s-val" style="color:var(--blue)" id="statAvg">—</div>
+          <div class="s-change" style="color:var(--text-dim)">last hour</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-label">TOTAL CHECKS</div>
+          <div class="s-val" style="color:var(--text)" id="statChecks">—</div>
+          <div class="s-change" style="color:var(--text-dim)">last 24h</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-label">OPEN ALERTS</div>
+          <div class="s-val" style="color:var(--red)" id="statAlerts">—</div>
+          <div class="s-change" style="color:var(--text-dim)">unresolved</div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Response Time — Last 24h</div>
+            <div class="card-meta">avg across all endpoints</div>
+          </div>
+          <div class="rt-chart" id="rtChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Status Distribution</div>
+            <div class="card-meta">all endpoints</div>
+          </div>
+          <div class="donut-wrap">
+            <div class="donut" id="donut"><div class="donut-inner" id="donutInner">—</div></div>
+            <div class="donut-legend">
+              <div class="legend-item"><span><span class="legend-dot" style="background:var(--green)"></span>Healthy</span><span style="color:var(--green);font-family:var(--mono)" id="legHealthy">—</span></div>
+              <div class="legend-item"><span><span class="legend-dot" style="background:var(--yellow)"></span>Degraded</span><span style="color:var(--yellow);font-family:var(--mono)" id="legDegraded">—</span></div>
+              <div class="legend-item"><span><span class="legend-dot" style="background:var(--red)"></span>Down</span><span style="color:var(--red);font-family:var(--mono)" id="legDown">—</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent alerts -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Alerts</div>
+          <div class="card-meta" style="cursor:pointer;color:var(--blue)" onclick="setTabByName('alerts-panel')">view all →</div>
+        </div>
+        <div class="alert-list" id="recentAlerts" style="margin-bottom:0"></div>
+      </div>
+    </div>
+
+    <!-- ENDPOINTS PANEL -->
+    <div id="endpoints-panel" class="panel" style="display:none">
+      <div class="page-header">
+        <h1>Endpoints</h1>
+        <p id="epCount">Loading…</p>
+      </div>
+      <button class="add-endpoint-btn" onclick="openModal()">+ Add endpoint</button>
+      <div class="card">
+        <table class="endpoints-table">
+          <thead>
+            <tr>
+              <th>STATUS</th><th>ENDPOINT</th><th>METHOD</th>
+              <th>RESPONSE</th><th>UPTIME</th><th>TREND (24h)</th><th>LAST CHECK</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="endpointsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ALERTS PANEL -->
+    <div id="alerts-panel" class="panel" style="display:none">
+      <div class="page-header">
+        <h1>Alerts</h1>
+        <p id="alertsSubtitle">Loading…</p>
+      </div>
+      <button class="row-action" style="margin-bottom:16px" onclick="resolveAllAlerts()">Resolve all open</button>
+      <div class="alert-list" id="alertsList"></div>
+    </div>
+
+    <!-- SETTINGS PANEL -->
+    <div id="settings-panel" class="panel" style="display:none">
+      <div class="page-header">
+        <h1>Settings</h1>
+        <p>Manage your account and notification preferences</p>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header"><div class="card-title">Profile</div></div>
+        <div class="form-group"><label>NAME</label><input type="text" id="setName" readonly/></div>
+        <div class="form-group"><label>EMAIL</label><input type="email" id="setEmail" readonly/></div>
+        <div class="form-group"><label>PLAN</label><input type="text" id="setPlan" readonly style="color:var(--blue)"/></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header"><div class="card-title">Notifications</div></div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="setEmailEnabled" style="width:auto"/> Email alerts enabled
+          </label>
+        </div>
+        <div class="form-group"><label>SLACK WEBHOOK URL</label><input type="text" id="setSlack" placeholder="https://hooks.slack.com/services/..."/></div>
+        <div class="form-group"><label>DISCORD WEBHOOK URL</label><input type="text" id="setDiscord" placeholder="https://discord.com/api/webhooks/..."/></div>
+        <div class="form-group"><label>OUTGOING WEBHOOK URL (POST alert JSON)</label><input type="text" id="setWebhook" placeholder="https://your-service.com/hooks/alertra"/></div>
+        <div class="form-group"><label>PAGERDUTY ROUTING KEY (Pro)</label><input type="text" id="setPagerduty" placeholder="Events API v2 routing key"/></div>
+        <div style="display:flex;gap:12px">
+          <div class="form-group" style="flex:1"><label>QUIET HOURS START (0–23)</label><input type="number" id="setQuietStart" min="0" max="23" placeholder="e.g. 22"/></div>
+          <div class="form-group" style="flex:1"><label>QUIET HOURS END (0–23)</label><input type="number" id="setQuietEnd" min="0" max="23" placeholder="e.g. 7"/></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn-primary" onclick="saveSettings()">Save settings</button>
+          <button class="btn-ghost" onclick="sendTestAlert()">Send test alert</button>
+        </div>
+        <p style="font-size:11px;color:var(--text-dim);margin-top:10px;font-family:var(--mono)">Email needs SMTP configured in the backend .env. Quiet hours suppress alerts during that window.</p>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Public Status Page</div></div>
+        <div class="form-group"><label>SHAREABLE URL</label><input type="text" id="setStatusUrl" readonly/></div>
+        <div style="display:flex;gap:10px">
+          <button class="btn-primary" onclick="copyStatusUrl()">Copy link</button>
+          <button class="btn-ghost" onclick="openStatusPage()">Open status page</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-header"><div class="card-title">Billing & Plan</div></div>
+        <p id="billingCurrent" style="font-size:13px;color:var(--text-mid);margin-bottom:14px">Current plan: —</p>
+        <div id="billingActions" style="display:flex;gap:10px">
+          <button class="btn-primary" onclick="upgradePlan('growth')">Upgrade to Growth</button>
+          <button class="btn-primary" onclick="upgradePlan('pro')">Upgrade to Pro</button>
+        </div>
+        <p id="billingNote" style="font-size:11px;color:var(--text-dim);margin-top:10px;font-family:var(--mono)"></p>
+      </div>
+    </div>
+
+    <!-- ENDPOINT DETAIL PANEL -->
+    <div id="detail-panel" class="panel" style="display:none">
+      <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <h1 id="detailName">Endpoint</h1>
+          <p id="detailUrl" style="font-family:var(--mono)"></p>
+          <p id="detailSsl" style="font-family:var(--mono);font-size:12px;margin-top:4px"></p>
+        </div>
+        <button class="btn-ghost" onclick="setTabByName('endpoints-panel')">← Back</button>
+      </div>
+      <div class="stats-row" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat-card"><div class="s-label">CURRENT STATUS</div><div class="s-val" id="detailStatus" style="font-size:20px">—</div></div>
+        <div class="stat-card"><div class="s-label">LAST RESPONSE</div><div class="s-val" id="detailMs" style="font-size:20px">—</div></div>
+        <div class="stat-card"><div class="s-label">UPTIME (24h)</div><div class="s-val" id="detailUptime" style="font-size:20px;color:var(--green)">—</div></div>
+        <div class="stat-card"><div class="s-label">BASELINE AVG</div><div class="s-val" id="detailBaseline" style="font-size:20px;color:var(--blue)">—</div></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header"><div class="card-title">Response Time — recent checks</div><div class="card-meta" id="detailChartMeta"></div></div>
+        <div class="rt-chart" id="detailChart"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Recent Checks</div></div>
+        <table class="endpoints-table">
+          <thead><tr><th>STATUS</th><th>RESPONSE</th><th>CODE</th><th>WHEN</th></tr></thead>
+          <tbody id="detailChecksBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DEPLOYS PANEL -->
+    <div id="deploys-panel" class="panel" style="display:none">
+      <div class="page-header">
+        <h1>Deploys</h1>
+        <p>Record deploy markers to correlate regressions with releases.</p>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header"><div class="card-title">Record a deploy</div></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div class="form-group" style="flex:1;min-width:140px;margin-bottom:0"><label>SERVICE</label><input type="text" id="depService" placeholder="payments-api"/></div>
+          <div class="form-group" style="flex:1;min-width:140px;margin-bottom:0"><label>VERSION</label><input type="text" id="depVersion" placeholder="v1.4.2"/></div>
+          <div class="form-group" style="flex:1;min-width:140px;margin-bottom:0"><label>DEPLOYED BY</label><input type="text" id="depBy" placeholder="optional"/></div>
+        </div>
+        <button class="btn-primary" style="margin-top:14px" onclick="addDeploy()">Record deploy</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Recent deploys</div></div>
+        <table class="endpoints-table">
+          <thead><tr><th>SERVICE</th><th>VERSION</th><th>BY</th><th>WHEN</th></tr></thead>
+          <tbody id="deploysBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MAINTENANCE PANEL -->
+    <div id="maintenance-panel" class="panel" style="display:none">
+      <div class="page-header">
+        <h1>Maintenance Windows</h1>
+        <p>Mute alerts during planned maintenance or deploys.</p>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header"><div class="card-title">Schedule a window</div></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div class="form-group" style="flex:1;min-width:160px;margin-bottom:0"><label>ENDPOINT</label>
+            <select id="mwEndpoint"><option value="">All endpoints</option></select>
+          </div>
+          <div class="form-group" style="flex:1;min-width:160px;margin-bottom:0"><label>REASON</label><input type="text" id="mwReason" placeholder="DB migration"/></div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+          <div class="form-group" style="flex:1;min-width:160px;margin-bottom:0"><label>STARTS</label><input type="datetime-local" id="mwStart"/></div>
+          <div class="form-group" style="flex:1;min-width:160px;margin-bottom:0"><label>ENDS</label><input type="datetime-local" id="mwEnd"/></div>
+        </div>
+        <button class="btn-primary" style="margin-top:14px" onclick="addMaintenance()">Schedule window</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Scheduled & recent windows</div></div>
+        <table class="endpoints-table">
+          <thead><tr><th>SCOPE</th><th>REASON</th><th>STARTS</th><th>ENDS</th><th>STATUS</th><th></th></tr></thead>
+          <tbody id="maintenanceBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ADD ENDPOINT MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2 id="modalTitle">Add Endpoint</h2>
+    <div class="form-group"><label>NAME (optional)</label><input type="text" id="epName" placeholder="My API"/></div>
+    <div class="form-group"><label>ENDPOINT URL</label><input type="text" id="epUrl" placeholder="https://api.example.com/v1/users"/></div>
+    <div class="form-group"><label>METHOD</label>
+      <select id="epMethod"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option><option>HEAD</option></select>
+    </div>
+    <div class="form-group"><label>ALERT THRESHOLD (ms)</label><input type="number" id="epThreshold" value="500"/></div>
+    <div class="form-group"><label>CHECK INTERVAL</label>
+      <select id="epInterval"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="300">5 minutes</option></select>
+    </div>
+    <div style="border-top:1px solid var(--border);margin:4px 0 16px;padding-top:14px;font-size:11px;color:var(--text-dim);font-family:var(--mono)">ADVANCED ASSERTIONS (optional)</div>
+    <div class="form-group"><label>EXPECTED STATUS CODE</label><input type="number" id="epExpectedStatus" placeholder="e.g. 200"/></div>
+    <div class="form-group"><label>BODY CONTAINS</label><input type="text" id="epContains" placeholder='e.g. "status":"ok"'/></div>
+    <div style="display:flex;gap:12px">
+      <div class="form-group" style="flex:1"><label>JSON PATH</label><input type="text" id="epJsonPath" placeholder="e.g. data.status"/></div>
+      <div class="form-group" style="flex:1"><label>EQUALS</label><input type="text" id="epJsonEquals" placeholder="e.g. ok"/></div>
+    </div>
+    <div class="auth-error" id="epError"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-save" id="modalSaveBtn" onclick="saveEndpoint()">Start monitoring</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal" style="width:420px">
+    <h2 id="authTitle">Sign in to Alertra</h2>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="setAuthMode('login')">Sign in</button>
+      <button class="auth-tab" id="tabSignup" onclick="setAuthMode('signup')">Create account</button>
+    </div>
+    <div class="form-group" id="nameGroup" style="display:none"><label>NAME</label><input type="text" id="authName" placeholder="Tarun Meena"/></div>
+    <div class="form-group"><label>EMAIL</label><input type="email" id="authEmail" placeholder="you@example.com"/></div>
+    <div class="form-group"><label>PASSWORD</label><input type="password" id="authPassword" placeholder="••••••••"/></div>
+    <div class="auth-error" id="authError"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeAuth()">Cancel</button>
+      <button class="modal-save" id="authSubmit" onclick="submitAuth()">Sign in</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

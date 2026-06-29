@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Status — Alertra</title>
+<link rel="stylesheet" href="css/styles.css"/>
+<style>
+  .status-wrap { max-width: 760px; margin: 0 auto; padding: 80px 24px 60px; }
+  .status-banner {
+    border-radius: 12px; padding: 24px 28px; margin-bottom: 28px;
+    display: flex; align-items: center; gap: 16px; border: 1px solid var(--border);
+  }
+  .status-banner.ok   { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.3); }
+  .status-banner.bad  { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); }
+  .status-banner .big { font-size: 22px; font-weight: 700; }
+  .status-dot { width: 14px; height: 14px; border-radius: 50%; }
+  .srow {
+    display: flex; align-items: center; gap: 14px; padding: 16px 20px;
+    border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px;
+    background: var(--surface);
+  }
+  .srow .sname { flex: 1; }
+  .srow .sname b { font-size: 14px; }
+  .srow .sname div { font-size: 12px; color: var(--text-dim); font-family: var(--mono); }
+  .srow .sup { font-family: var(--mono); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="status-wrap">
+  <div class="logo" style="font-size:22px;margin-bottom:24px">ALERTRA<span>.io</span></div>
+  <h1 id="teamName" style="font-size:18px;font-weight:600;margin-bottom:20px;color:var(--text-mid)">Service Status</h1>
+  <div id="banner" class="status-banner"><div class="big">Loading…</div></div>
+  <div id="list"></div>
+  <p style="margin-top:32px;color:var(--text-dim);font-size:12px;text-align:center">
+    Powered by <strong>Alertra</strong> — Know before your users do.
+  </p>
+</div>
+<script src="js/status.js"></script>
+</body>
+</html>
