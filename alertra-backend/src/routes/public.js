@@ -45,4 +45,31 @@ router.get('/status/:userId', asyncHandler(async (req, res) => {
   res.json({ team: userRes.rows[0].name, all_operational: allUp, endpoints });
 }));
 
+// GET|POST /public/ping/:token — heartbeat ping (called by the user's cron job)
+const pingHandler = asyncHandler(async (req, res) => {
+  const { recordPing } = require('../services/heartbeat');
+  const hb = await recordPing(req.params.token);
+  if (!hb) return res.status(404).json({ error: 'Unknown heartbeat token' });
+  res.json({ ok: true, name: hb.name });
+});
+router.get('/ping/:token', pingHandler);
+router.post('/ping/:token', pingHandler);
+
+// POST /public/subscribe/:userId — subscribe to a public status page
+router.post('/subscribe/:userId', asyncHandler(async (req, res) => {
+  const { email } = req.body;
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return res.status(400).json({ error: 'A valid email is required' });
+  }
+  const userRes = await query('SELECT 1 FROM users WHERE id = $1', [req.params.userId]);
+  if (!userRes.rows.length) return res.status(404).json({ error: 'Status page not found' });
+
+  await query(
+    `INSERT INTO status_subscribers (user_id, email) VALUES ($1, $2)
+     ON CONFLICT (user_id, email) DO NOTHING`,
+    [req.params.userId, email.toLowerCase().trim()]
+  );
+  res.status(201).json({ message: 'Subscribed' });
+}));
+
 module.exports = router;

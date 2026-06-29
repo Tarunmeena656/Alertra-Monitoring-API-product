@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS endpoints (
   assert_json_path   TEXT,            -- dot-path into JSON body, e.g. "data.status"
   assert_json_equals TEXT,            -- expected value at that path (string compare)
   ssl_expires_at     TIMESTAMPTZ,     -- TLS certificate expiry (https endpoints)
+  tag                VARCHAR(60),     -- optional grouping label (project/service)
   created_at        TIMESTAMPTZ DEFAULT NOW(),
   updated_at        TIMESTAMPTZ DEFAULT NOW()
 );
@@ -70,10 +71,13 @@ CREATE TABLE IF NOT EXISTS alerts (
   id           UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   endpoint_id  UUID NOT NULL REFERENCES endpoints(id) ON DELETE CASCADE,
   user_id      UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  type         VARCHAR(30) CHECK (type IN ('down','slow','regression','anomaly','recovery','ssl')),
+  type         VARCHAR(30) CHECK (type IN ('down','slow','regression','anomaly','recovery','ssl','heartbeat')),
   severity     VARCHAR(10) DEFAULT 'warning' CHECK (severity IN ('info','warning','critical')),
   message      TEXT NOT NULL,
   metadata     JSONB DEFAULT '{}',
+  acknowledged_at TIMESTAMPTZ,
+  acknowledged_by VARCHAR(120),
+  escalated_at    TIMESTAMPTZ,
   resolved_at  TIMESTAMPTZ,
   created_at   TIMESTAMPTZ DEFAULT NOW()
 );
@@ -92,7 +96,33 @@ CREATE TABLE IF NOT EXISTS notification_settings (
   pagerduty_key  TEXT,
   quiet_hours_start  INTEGER, -- hour 0-23
   quiet_hours_end    INTEGER,
+  escalation_minutes INTEGER, -- re-alert if a critical alert is unacked this long
+  escalation_email   TEXT,    -- where the escalated alert goes
   updated_at     TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ── HEARTBEATS (dead-man's-switch) ───────────────────────────
+CREATE TABLE IF NOT EXISTS heartbeats (
+  id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id         UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name            VARCHAR(100) NOT NULL,
+  token           VARCHAR(40) UNIQUE NOT NULL,   -- ping URL secret
+  period_seconds  INTEGER NOT NULL DEFAULT 3600 CHECK (period_seconds >= 60),
+  grace_seconds   INTEGER NOT NULL DEFAULT 300,
+  last_ping_at    TIMESTAMPTZ,
+  status          VARCHAR(10) NOT NULL DEFAULT 'new' CHECK (status IN ('new','up','down')),
+  is_active       BOOLEAN DEFAULT TRUE,
+  created_at      TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_hb_user ON heartbeats(user_id);
+
+-- ── PUBLIC STATUS-PAGE SUBSCRIBERS ───────────────────────────
+CREATE TABLE IF NOT EXISTS status_subscribers (
+  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  email       VARCHAR(255) NOT NULL,
+  created_at  TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE (user_id, email)
 );
 
 -- ── MAINTENANCE WINDOWS ──────────────────────────────────────

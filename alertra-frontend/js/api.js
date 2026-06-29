@@ -79,7 +79,14 @@ const Api = {
   // alerts
   listAlerts:    ()    => request('/alerts?limit=50'),
   resolveAll:    ()    => request('/alerts/resolve-all', { method: 'PATCH' }),
+  ackAlert:      (id)  => request(`/alerts/${id}/ack`, { method: 'PATCH' }),
+  summarizeAlert:(id)  => request(`/alerts/${id}/summary`, { method: 'POST' }),
   testNotify:    ()    => request('/alerts/test', { method: 'POST' }),
+
+  // heartbeats
+  listHeartbeats:  () => request('/heartbeats'),
+  addHeartbeat:    (h) => request('/heartbeats', { method: 'POST', body: h }),
+  deleteHeartbeat: (id)=> request(`/heartbeats/${id}`, { method: 'DELETE' }),
   getSettings:   ()    => request('/alerts/notification-settings'),
   saveSettings:  (s)   => request('/alerts/notification-settings', { method: 'PUT', body: s }),
 };

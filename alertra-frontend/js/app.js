@@ -218,6 +218,8 @@ async function loadSettings() {
     document.getElementById('setEmailEnabled').checked = settings.email_enabled !== false;
     document.getElementById('setQuietStart').value = settings.quiet_hours_start ?? '';
     document.getElementById('setQuietEnd').value = settings.quiet_hours_end ?? '';
+    document.getElementById('setEscMinutes').value = settings.escalation_minutes ?? '';
+    document.getElementById('setEscEmail').value = settings.escalation_email ?? '';
   } catch (e) { console.error('settings', e); }
   // Public status URL (served by the backend at /status.html)
   const u = Auth.user;
@@ -262,7 +264,7 @@ function renderEndpoints(list) {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td><span class="status-pill ${st.pill}">${st.label}</span></td>
-      <td><span class="endpoint-name" style="cursor:pointer;text-decoration:underline" onclick="openDetail('${ep.id}')">${escapeHtml(ep.name || ep.url)}</span></td>
+      <td><span class="endpoint-name" style="cursor:pointer;text-decoration:underline" onclick="openDetail('${ep.id}')">${escapeHtml(ep.name || ep.url)}</span>${ep.tag ? ` <span class="status-pill pill-gray" style="font-size:9px">${escapeHtml(ep.tag)}</span>` : ''}</td>
       <td><span class="endpoint-method ${methodClass}">${method}</span></td>
       <td><span class="ms-val ${msClass}">${ms != null ? ms + 'ms' : '—'}</span></td>
       <td style="color:var(--text-mid);font-family:var(--mono);font-size:12px">${ep.uptime_pct != null ? ep.uptime_pct + '%' : '—'}</td>
@@ -314,17 +316,41 @@ function alertIcon(a) {
 
 function alertItemHtml(a) {
   const where = a.endpoint_name || a.endpoint_url || '';
-  const state = a.resolved_at ? 'RESOLVED' : 'OPEN';
+  const state = a.resolved_at ? 'RESOLVED' : a.acknowledged_at ? `ACK by ${escapeHtml(a.acknowledged_by || '')}` : 'OPEN';
   const border = a.resolved_at ? 'var(--border)' : a.severity === 'critical' ? 'var(--red)' : 'var(--yellow)';
+  const open = !a.resolved_at;
+  const actions = open ? `
+      <div style="display:flex;gap:6px;align-items:center">
+        ${!a.acknowledged_at ? `<button class="row-action" onclick="ackAlert('${a.id}')">Ack</button>` : ''}
+        <button class="row-action" onclick="aiSummary('${a.id}')">✨ AI</button>
+      </div>` : '';
   return `
     <div class="alert-item" style="border-color:${border}">
       <div class="alert-icon">${alertIcon(a)}</div>
       <div class="alert-content">
         <div class="alert-title">${escapeHtml(a.message)}</div>
-        <div class="alert-meta">${escapeHtml(where)} · ${state}</div>
+        <div class="alert-meta">${escapeHtml(where)} · ${state}${a.escalated_at ? ' · ⏫ ESCALATED' : ''}</div>
+        <div id="aisum-${a.id}" style="display:none;margin-top:8px;padding:10px;border-radius:6px;background:var(--bg);font-size:12px;white-space:pre-wrap;color:var(--text-mid)"></div>
       </div>
+      ${actions}
       <div class="alert-time">${timeAgo(a.created_at)}</div>
     </div>`;
+}
+
+async function ackAlert(id) {
+  try { await Api.ackAlert(id); showToast('✓ Alert acknowledged'); loadAlerts(); }
+  catch (e) { showToast(e.message, true); }
+}
+
+async function aiSummary(id) {
+  const box = document.getElementById('aisum-' + id);
+  if (box) { box.style.display = 'block'; box.textContent = '✨ Generating summary…'; }
+  try {
+    const { summary } = await Api.summarizeAlert(id);
+    if (box) box.textContent = summary;
+  } catch (e) {
+    if (box) box.textContent = e.message;
+  }
 }
 
 function renderAlerts(list) {
@@ -401,6 +427,7 @@ function openModal() {
   document.getElementById('epMethod').value = 'GET';
   document.getElementById('epThreshold').value = '500';
   document.getElementById('epInterval').value = '60';
+  document.getElementById('epTag').value = '';
   document.getElementById('epExpectedStatus').value = '';
   document.getElementById('epContains').value = '';
   document.getElementById('epJsonPath').value = '';
@@ -420,6 +447,7 @@ function openEditModal(id) {
   document.getElementById('epMethod').value = (ep.method || 'GET').toUpperCase();
   document.getElementById('epThreshold').value = ep.threshold_ms ?? 500;
   document.getElementById('epInterval').value = String(ep.interval_seconds ?? 60);
+  document.getElementById('epTag').value = ep.tag ?? '';
   document.getElementById('epExpectedStatus').value = ep.expected_status ?? '';
   document.getElementById('epContains').value = ep.assert_contains ?? '';
   document.getElementById('epJsonPath').value = ep.assert_json_path ?? '';
@@ -441,6 +469,7 @@ async function saveEndpoint() {
     method: document.getElementById('epMethod').value,
     threshold_ms: parseInt(document.getElementById('epThreshold').value) || 500,
     interval_seconds: parseInt(document.getElementById('epInterval').value) || 60,
+    tag: document.getElementById('epTag').value.trim(),
     expected_status: document.getElementById('epExpectedStatus').value.trim(),
     assert_contains: document.getElementById('epContains').value.trim(),
     assert_json_path: document.getElementById('epJsonPath').value.trim(),
@@ -510,6 +539,8 @@ async function saveSettings() {
       email_enabled: document.getElementById('setEmailEnabled').checked,
       quiet_hours_start: qs === '' ? null : parseInt(qs),
       quiet_hours_end: qe === '' ? null : parseInt(qe),
+      escalation_minutes: document.getElementById('setEscMinutes').value === '' ? null : parseInt(document.getElementById('setEscMinutes').value),
+      escalation_email: document.getElementById('setEscEmail').value.trim() || null,
     });
     showToast('✓ Settings saved');
   } catch (e) { showToast(e.message, true); }
@@ -683,6 +714,50 @@ async function deleteMaintenance(id) {
     showToast('Window removed');
     loadMaintenance();
   } catch (e) { showToast(e.message, true); }
+}
+
+// ═══════════════ HEARTBEATS ═══════════════
+async function loadHeartbeats() {
+  try {
+    const { heartbeats } = await Api.listHeartbeats();
+    const body = document.getElementById('heartbeatsBody');
+    body.innerHTML = heartbeats.length ? heartbeats.map(h => {
+      const pill = h.status === 'up' ? 'pill-green' : h.status === 'down' ? 'pill-red' : 'pill-gray';
+      const label = h.status === 'up' ? 'UP' : h.status === 'down' ? 'DOWN' : 'NEW';
+      const pingUrl = `${API_BASE}/public/ping/${h.token}`;
+      const period = h.period_seconds >= 86400 ? (h.period_seconds / 86400) + 'd'
+                   : h.period_seconds >= 3600 ? (h.period_seconds / 3600) + 'h'
+                   : (h.period_seconds / 60) + 'm';
+      return `<tr>
+        <td><span class="status-pill ${pill}">${label}</span></td>
+        <td class="endpoint-name">${escapeHtml(h.name)}</td>
+        <td style="font-family:var(--mono);color:var(--text-mid)">${period}</td>
+        <td style="font-family:var(--mono);font-size:11px;color:var(--text-dim)">${timeAgo(h.last_ping_at)}</td>
+        <td><code style="font-size:10px;color:var(--cyan);cursor:pointer" onclick="copyText('${pingUrl}')" title="Click to copy">${pingUrl.replace(API_BASE,'…')}</code></td>
+        <td><button class="row-action" onclick="deleteHeartbeat('${h.id}')">Delete</button></td>
+      </tr>`;
+    }).join('') : `<tr><td colspan="6" class="empty-note">No heartbeats yet. Create one and have your cron job curl its ping URL.</td></tr>`;
+  } catch (e) { showToast(e.message, true); }
+}
+
+async function addHeartbeat() {
+  const name = document.getElementById('hbName').value.trim();
+  if (!name) { showToast('Name is required', true); return; }
+  try {
+    await Api.addHeartbeat({ name, period_seconds: parseInt(document.getElementById('hbPeriod').value) });
+    document.getElementById('hbName').value = '';
+    showToast('✓ Heartbeat created');
+    loadHeartbeats();
+  } catch (e) { showToast(e.message, true); }
+}
+
+async function deleteHeartbeat(id) {
+  try { await Api.deleteHeartbeat(id); showToast('Heartbeat deleted'); loadHeartbeats(); }
+  catch (e) { showToast(e.message, true); }
+}
+
+function copyText(t) {
+  navigator.clipboard.writeText(t).then(() => showToast('✓ Copied ping URL'), () => showToast('Copy failed', true));
 }
 
 // Shared chart builder (used by detail page).

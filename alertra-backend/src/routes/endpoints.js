@@ -47,7 +47,7 @@ router.post('/', auth, asyncHandler(async (req, res) => {
     });
   }
 
-  const { name, url, method = 'GET', headers = {}, body, interval_seconds = 60, threshold_ms = 500 } = req.body;
+  const { name, url, method = 'GET', headers = {}, body, interval_seconds = 60, threshold_ms = 500, tag } = req.body;
   if (!url) return res.status(400).json({ error: 'url is required' });
 
   // Plan limit: minimum check interval
@@ -68,11 +68,11 @@ router.post('/', auth, asyncHandler(async (req, res) => {
   const { rows } = await query(
     `INSERT INTO endpoints
        (user_id, name, url, method, headers, body, interval_seconds, threshold_ms,
-        expected_status, assert_contains, assert_json_path, assert_json_equals)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+        expected_status, assert_contains, assert_json_path, assert_json_equals, tag)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
      RETURNING *`,
     [req.user.id, name || url, url, method.toUpperCase(), headers, body, interval_seconds, threshold_ms,
-     a.expected_status, a.assert_contains, a.assert_json_path, a.assert_json_equals]
+     a.expected_status, a.assert_contains, a.assert_json_path, a.assert_json_equals, tag || null]
   );
 
   // Schedule recurring checks + kick off an immediate one
@@ -107,7 +107,7 @@ router.get('/:id', auth, asyncHandler(async (req, res) => {
 
 // PUT /endpoints/:id
 router.put('/:id', auth, asyncHandler(async (req, res) => {
-  const { name, url, method, headers, body, interval_seconds, threshold_ms, is_active } = req.body;
+  const { name, url, method, headers, body, interval_seconds, threshold_ms, is_active, tag } = req.body;
   const plan = planOf(req.user.plan);
 
   // Plan limit: minimum interval (only when changing it)
@@ -135,6 +135,7 @@ router.put('/:id', auth, asyncHandler(async (req, res) => {
          interval_seconds=COALESCE($6,interval_seconds),
          threshold_ms=COALESCE($7,threshold_ms),
          is_active=COALESCE($8,is_active),
+         tag = CASE WHEN $19 THEN $20 ELSE tag END,
          expected_status   = CASE WHEN $11 THEN $12 ELSE expected_status END,
          assert_contains    = CASE WHEN $13 THEN $14 ELSE assert_contains END,
          assert_json_path   = CASE WHEN $15 THEN $16 ELSE assert_json_path END,
@@ -145,7 +146,8 @@ router.put('/:id', auth, asyncHandler(async (req, res) => {
      has('expected_status'), a.expected_status,
      has('assert_contains'), a.assert_contains,
      has('assert_json_path'), a.assert_json_path,
-     has('assert_json_equals'), a.assert_json_equals]
+     has('assert_json_equals'), a.assert_json_equals,
+     has('tag'), (tag === '' ? null : tag)]
   );
   if (!rows.length) return res.status(404).json({ error: 'Endpoint not found' });
 

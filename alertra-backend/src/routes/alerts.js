@@ -16,7 +16,7 @@ router.get('/', auth, asyncHandler(async (req, res) => {
   const { rows } = await query(
     `SELECT a.*, e.name AS endpoint_name, e.url AS endpoint_url
      FROM alerts a
-     JOIN endpoints e ON e.id = a.endpoint_id
+     LEFT JOIN endpoints e ON e.id = a.endpoint_id
      ${whereClause}
      ORDER BY a.created_at DESC
      LIMIT $2 OFFSET $3`,
@@ -41,6 +41,30 @@ router.patch('/:id/resolve', auth, asyncHandler(async (req, res) => {
   );
   if (!rows.length) return res.status(404).json({ error: 'Alert not found or already resolved' });
   res.json({ alert: rows[0] });
+}));
+
+// PATCH /alerts/:id/ack — acknowledge an alert (stops escalation)
+router.patch('/:id/ack', auth, asyncHandler(async (req, res) => {
+  const { rows } = await query(
+    `UPDATE alerts SET acknowledged_at = NOW(), acknowledged_by = $3
+     WHERE id = $1 AND user_id = $2 AND acknowledged_at IS NULL
+     RETURNING *`,
+    [req.params.id, req.user.id, req.user.name]
+  );
+  if (!rows.length) return res.status(404).json({ error: 'Alert not found or already acknowledged' });
+  res.json({ alert: rows[0] });
+}));
+
+// POST /alerts/:id/summary — AI root-cause summary (needs ANTHROPIC_API_KEY)
+router.post('/:id/summary', auth, asyncHandler(async (req, res) => {
+  const { summarizeIncident, aiEnabled } = require('../services/ai');
+  if (!aiEnabled()) {
+    return res.status(503).json({ error: 'AI summaries are not configured. Set ANTHROPIC_API_KEY in the backend .env.' });
+  }
+  const { rows } = await query('SELECT * FROM alerts WHERE id = $1 AND user_id = $2', [req.params.id, req.user.id]);
+  if (!rows.length) return res.status(404).json({ error: 'Alert not found' });
+  const summary = await summarizeIncident(rows[0], req.user.id);
+  res.json({ summary });
 }));
 
 // PATCH /alerts/resolve-all
@@ -82,6 +106,7 @@ router.put('/notification-settings', auth, asyncHandler(async (req, res) => {
     email_enabled, slack_webhook, slack_enabled,
     discord_webhook, discord_enabled, webhook_url, webhook_enabled,
     pagerduty_key, quiet_hours_start, quiet_hours_end,
+    escalation_minutes, escalation_email,
   } = req.body;
 
   const { rows } = await query(
@@ -96,12 +121,15 @@ router.put('/notification-settings', auth, asyncHandler(async (req, res) => {
        pagerduty_key    = COALESCE($8, pagerduty_key),
        quiet_hours_start = $9,
        quiet_hours_end   = $10,
+       escalation_minutes = $11,
+       escalation_email   = $12,
        updated_at        = NOW()
-     WHERE user_id = $11
+     WHERE user_id = $13
      RETURNING *`,
     [email_enabled, slack_webhook, slack_enabled,
      discord_webhook, discord_enabled, webhook_url, webhook_enabled,
-     pagerduty_key, quiet_hours_start, quiet_hours_end, req.user.id]
+     pagerduty_key, quiet_hours_start, quiet_hours_end,
+     escalation_minutes ?? null, escalation_email ?? null, req.user.id]
   );
   res.json({ settings: rows[0] });
 }));

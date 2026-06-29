@@ -32,6 +32,14 @@
   <h1 id="teamName" style="font-size:18px;font-weight:600;margin-bottom:20px;color:var(--text-mid)">Service Status</h1>
   <div id="banner" class="status-banner"><div class="big">Loading…</div></div>
   <div id="list"></div>
+  <div class="srow" style="margin-top:20px;display:block">
+    <div style="font-size:13px;color:var(--text-mid);margin-bottom:8px">Get notified of incidents by email:</div>
+    <div style="display:flex;gap:8px">
+      <input type="email" id="subEmail" placeholder="you@example.com" style="flex:1;padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--mono);font-size:13px"/>
+      <button class="btn-primary" onclick="subscribe()">Subscribe</button>
+    </div>
+    <div id="subMsg" style="font-size:12px;margin-top:8px;font-family:var(--mono)"></div>
+  </div>
   <p style="margin-top:32px;color:var(--text-dim);font-size:12px;text-align:center">
     Powered by <strong>Alertra</strong> — Know before your users do.
   </p>

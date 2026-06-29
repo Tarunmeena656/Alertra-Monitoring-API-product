@@ -63,6 +63,23 @@
       banner.innerHTML = `<div class="big">${escapeHtml(err.message)}</div>`;
     });
 
+  window.subscribe = function () {
+    const email = document.getElementById('subEmail').value.trim();
+    const msg = document.getElementById('subMsg');
+    fetch(`${API_BASE}/public/subscribe/${userId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    })
+      .then(r => r.json().then(d => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => {
+        msg.style.color = ok ? 'var(--green)' : 'var(--red)';
+        msg.textContent = ok ? '✓ Subscribed — you\'ll be notified of incidents.' : (d.error || 'Failed');
+        if (ok) document.getElementById('subEmail').value = '';
+      })
+      .catch(() => { msg.style.color = 'var(--red)'; msg.textContent = 'Network error'; });
+  };
+
   function escapeHtml(s) {
     return String(s ?? '').replace(/[&<>"']/g, c =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

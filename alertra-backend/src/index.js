@@ -6,6 +6,8 @@ const { PORT, isDev } = require('./config/env');
 const { errorHandler } = require('./middleware/errorHandler');
 const { startAllMonitors } = require('./services/monitor');
 const { startCleanup } = require('./services/cleanup');
+const { startHeartbeatChecker } = require('./services/heartbeat');
+const { startEscalation } = require('./services/escalation');
 
 // Routes
 const authRoutes      = require('./routes/auth');
@@ -16,6 +18,7 @@ const webhookRoutes   = require('./routes/webhooks');
 const publicRoutes    = require('./routes/public');
 const maintenanceRoutes = require('./routes/maintenance');
 const billingRoutes   = require('./routes/billing');
+const heartbeatRoutes = require('./routes/heartbeats');
 
 const app = express();
 
@@ -57,6 +60,7 @@ app.use('/webhooks',   webhookRoutes);
 app.use('/public',      publicRoutes);
 app.use('/maintenance', maintenanceRoutes);
 app.use('/billing',     billingRoutes);
+app.use('/heartbeats',  heartbeatRoutes);
 
 // ── SERVE FRONTEND ────────────────────────────────────────────
 // The whole app ships as one deployable service: API + static UI.
@@ -86,6 +90,8 @@ app.listen(PORT, async () => {
   try {
     await startAllMonitors();
     startCleanup();
+    startHeartbeatChecker();
+    startEscalation();
   } catch (err) {
     console.warn('⚠️  Could not start monitors (DB may not be ready):', err.message);
   }

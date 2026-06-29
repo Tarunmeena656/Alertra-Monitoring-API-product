@@ -234,6 +234,7 @@
       <div class="sidebar-item" onclick="setTab(this,'endpoints-panel')"><span class="icon">📡</span> Endpoints</div>
       <div class="sidebar-item" onclick="setTab(this,'alerts-panel')"><span class="icon">🔔</span> Alerts <span id="sbAlertBadge" style="margin-left:auto;background:rgba(239,68,68,0.2);color:var(--red);font-size:10px;padding:1px 6px;border-radius:8px;display:none">0</span></div>
       <div class="sidebar-item" onclick="setTab(this,'deploys-panel'); loadDeploys()"><span class="icon">🚀</span> Deploys</div>
+      <div class="sidebar-item" onclick="setTab(this,'heartbeats-panel'); loadHeartbeats()"><span class="icon">💓</span> Heartbeats</div>
       <div class="sidebar-item" onclick="setTab(this,'maintenance-panel'); loadMaintenance()"><span class="icon">🔧</span> Maintenance</div>
     </div>
     <div class="sidebar-section">
@@ -370,6 +371,10 @@
           <div class="form-group" style="flex:1"><label>QUIET HOURS START (0–23)</label><input type="number" id="setQuietStart" min="0" max="23" placeholder="e.g. 22"/></div>
           <div class="form-group" style="flex:1"><label>QUIET HOURS END (0–23)</label><input type="number" id="setQuietEnd" min="0" max="23" placeholder="e.g. 7"/></div>
         </div>
+        <div style="display:flex;gap:12px">
+          <div class="form-group" style="flex:1"><label>ESCALATE AFTER (minutes)</label><input type="number" id="setEscMinutes" min="1" placeholder="e.g. 15"/></div>
+          <div class="form-group" style="flex:1"><label>ESCALATION EMAIL</label><input type="text" id="setEscEmail" placeholder="oncall@example.com"/></div>
+        </div>
         <div style="display:flex;gap:10px;margin-top:8px">
           <button class="btn-primary" onclick="saveSettings()">Save settings</button>
           <button class="btn-ghost" onclick="sendTestAlert()">Send test alert</button>
@@ -448,6 +453,31 @@
       </div>
     </div>
 
+    <!-- HEARTBEATS PANEL -->
+    <div id="heartbeats-panel" class="panel" style="display:none">
+      <div class="page-header">
+        <h1>Heartbeats</h1>
+        <p>Dead-man's-switch monitoring — your cron jobs ping Alertra; we alert if a ping is missed.</p>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header"><div class="card-title">New heartbeat</div></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div class="form-group" style="flex:2;min-width:160px;margin-bottom:0"><label>NAME</label><input type="text" id="hbName" placeholder="Nightly backup"/></div>
+          <div class="form-group" style="flex:1;min-width:120px;margin-bottom:0"><label>PERIOD</label>
+            <select id="hbPeriod"><option value="300">5 minutes</option><option value="3600" selected>1 hour</option><option value="86400">1 day</option></select>
+          </div>
+        </div>
+        <button class="btn-primary" style="margin-top:14px" onclick="addHeartbeat()">Create heartbeat</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Your heartbeats</div></div>
+        <table class="endpoints-table">
+          <thead><tr><th>STATUS</th><th>NAME</th><th>PERIOD</th><th>LAST PING</th><th>PING URL</th><th></th></tr></thead>
+          <tbody id="heartbeatsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- MAINTENANCE PANEL -->
     <div id="maintenance-panel" class="panel" style="display:none">
       <div class="page-header">
@@ -485,6 +515,7 @@
   <div class="modal">
     <h2 id="modalTitle">Add Endpoint</h2>
     <div class="form-group"><label>NAME (optional)</label><input type="text" id="epName" placeholder="My API"/></div>
+    <div class="form-group"><label>TAG / PROJECT (optional)</label><input type="text" id="epTag" placeholder="payments"/></div>
     <div class="form-group"><label>ENDPOINT URL</label><input type="text" id="epUrl" placeholder="https://api.example.com/v1/users"/></div>
     <div class="form-group"><label>METHOD</label>
       <select id="epMethod"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option><option>HEAD</option></select>
